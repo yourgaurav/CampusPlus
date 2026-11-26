@@ -4,6 +4,7 @@ import com.gauav.CampusPlus.dto.UserRequest;
 import com.gauav.CampusPlus.dto.UserResponse;
 import com.gauav.CampusPlus.entity.Department;
 import com.gauav.CampusPlus.entity.User;
+import com.gauav.CampusPlus.exception.DepartmentNotFoundException;
 import com.gauav.CampusPlus.exception.DuplicateUserException;
 import com.gauav.CampusPlus.repository.DepartmentRepository;
 import com.gauav.CampusPlus.repository.UserRepository;
@@ -32,7 +33,7 @@ public class UserService {
 
     public Department findDepartmentById(Long departmentId){
         return departmentRepository.findById(departmentId)
-                .orElseThrow(()-> new RuntimeException("department not found" +  departmentId));
+                .orElseThrow(()-> new DepartmentNotFoundException("department not found" +  departmentId));
     }
 
     // registration request

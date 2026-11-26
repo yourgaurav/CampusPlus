@@ -3,6 +3,7 @@ package com.gauav.CampusPlus.contoller;
 import com.gauav.CampusPlus.Service.UserService;
 import com.gauav.CampusPlus.dto.UserRequest;
 import com.gauav.CampusPlus.dto.UserResponse;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,7 +22,7 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<UserResponse> registerUser(@RequestBody UserRequest userRequest){
+    public ResponseEntity<UserResponse> registerUser(@RequestBody @Valid UserRequest userRequest){
 
         UserResponse userResponse = userService.registerUser(userRequest);
          return new ResponseEntity<>(userResponse, HttpStatus.CREATED);
