@@ -1,6 +1,7 @@
 package com.gauav.CampusPlus.exception;
 
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -32,4 +33,17 @@ public class GlobalExceptionHandler {
         error.put("message",ex.getMessage());
         return ResponseEntity.badRequest().body(error);
     }
+
+    @ExceptionHandler(DuplicateUserException.class)
+    public ResponseEntity<String> handleDuplicateUserException(
+            DuplicateUserException exception) {
+
+        return new ResponseEntity<>(
+                exception.getMessage(),
+                HttpStatus.CONFLICT
+        );
+    }
+
+
+
 }

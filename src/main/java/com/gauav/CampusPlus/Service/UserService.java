@@ -4,6 +4,7 @@ import com.gauav.CampusPlus.dto.UserRequest;
 import com.gauav.CampusPlus.dto.UserResponse;
 import com.gauav.CampusPlus.entity.Department;
 import com.gauav.CampusPlus.entity.User;
+import com.gauav.CampusPlus.exception.DuplicateUserException;
 import com.gauav.CampusPlus.repository.DepartmentRepository;
 import com.gauav.CampusPlus.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -22,7 +23,7 @@ public class UserService {
     public void checkEmailAvailability(String email){
 
         if(userRepository.existsByEmail(email)){
-            throw new RuntimeException("Email already in use");
+            throw new DuplicateUserException("Email already exists" + email);
         }
 
     }
