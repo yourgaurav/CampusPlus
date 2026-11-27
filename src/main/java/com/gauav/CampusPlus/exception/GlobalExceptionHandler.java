@@ -59,4 +59,14 @@ public class GlobalExceptionHandler {
                 HttpStatus.NOT_FOUND
         );
     }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String,String>> handleIllegalArgumentException(
+            IllegalArgumentException ex
+    ){
+        Map<String,String> error = new LinkedHashMap<>();
+        error.put("message" , ex.getMessage());
+
+        return ResponseEntity.badRequest().body(error);
+    }
 }

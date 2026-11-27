@@ -37,6 +37,23 @@ public class UserController {
             @RequestParam(defaultValue = "name") String sortBy,
             @RequestParam(defaultValue = "asc") String direction) {
 
+        if (page < 0) {
+            throw new IllegalArgumentException("Page number cannot be negative");
+        }
+
+        if (size < 1 || size > 50) {
+            throw new IllegalArgumentException("Page size must be between 1 and 50");
+        }
+
+        if (!List.of("id", "name", "email", "role").contains(sortBy)) {
+            throw new IllegalArgumentException("Invalid sorting field");
+        }
+
+        if (!direction.equalsIgnoreCase("asc") &&
+                !direction.equalsIgnoreCase("desc")) {
+            throw new IllegalArgumentException("Direction must be asc or desc");
+        }
+
         Sort sort = direction.equalsIgnoreCase("desc")
                 ? Sort.by(sortBy).descending()
                 : Sort.by(sortBy).ascending();
