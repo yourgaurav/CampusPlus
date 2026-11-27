@@ -10,6 +10,8 @@ import com.gauav.CampusPlus.repository.DepartmentRepository;
 import com.gauav.CampusPlus.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class UserService {
 
@@ -67,6 +69,14 @@ public class UserService {
         response.setDepartmentName(user.getDepartment().getName());
 
         return response;
+    }
+
+    public List<UserResponse> getAllUsers(){
+        List<User> users = userRepository.findAll();
+
+        return users.stream()
+                .map(this::userToUserResponse)
+                .toList();
     }
 
 }
