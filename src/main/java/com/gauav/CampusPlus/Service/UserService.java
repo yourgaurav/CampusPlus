@@ -9,6 +9,8 @@ import com.gauav.CampusPlus.exception.DuplicateUserException;
 import com.gauav.CampusPlus.exception.UserNotFoundException;
 import com.gauav.CampusPlus.repository.DepartmentRepository;
 import com.gauav.CampusPlus.repository.UserRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -133,6 +135,12 @@ public class UserService {
                       .orElseThrow(() -> new UserNotFoundException(id));
 
         userRepository.delete(user);
+    }
+
+    public Page<UserResponse> getAllUsers(Pageable pageable){
+       Page<User> users = userRepository.findAll(pageable);
+
+       return users.map(this::userToUserResponse);
     }
 
 }

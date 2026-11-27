@@ -4,6 +4,10 @@ import com.gauav.CampusPlus.Service.UserService;
 import com.gauav.CampusPlus.dto.UserRequest;
 import com.gauav.CampusPlus.dto.UserResponse;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,13 +30,22 @@ public class UserController {
         UserResponse userResponse = userService.registerUser(userRequest);
          return new ResponseEntity<>(userResponse, HttpStatus.CREATED);
     }
-
     @GetMapping
-    public ResponseEntity<List<UserResponse>> getAllUsers(){
+    public ResponseEntity<Page<UserResponse>> getAllUsers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String direction) {
 
-        List<UserResponse> users = userService.getAllUsers();
-        return  ResponseEntity.ok(users);
+        Sort sort = direction.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
 
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        Page<UserResponse> users = userService.getAllUsers(pageable);
+
+        return ResponseEntity.ok(users);
     }
 
     @GetMapping("/{id}")
@@ -56,6 +69,8 @@ public class UserController {
         userService.deleteUser(id);
         return ResponseEntity.noContent().build();
     }
+
+
 
 
 }
