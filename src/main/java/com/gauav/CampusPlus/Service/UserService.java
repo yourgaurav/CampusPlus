@@ -6,9 +6,11 @@ import com.gauav.CampusPlus.entity.Department;
 import com.gauav.CampusPlus.entity.User;
 import com.gauav.CampusPlus.exception.DepartmentNotFoundException;
 import com.gauav.CampusPlus.exception.DuplicateUserException;
+import com.gauav.CampusPlus.exception.UserNotFoundException;
 import com.gauav.CampusPlus.repository.DepartmentRepository;
 import com.gauav.CampusPlus.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -77,6 +79,50 @@ public class UserService {
         return users.stream()
                 .map(this::userToUserResponse)
                 .toList();
+    }
+
+    public UserResponse getUserById(Long id){
+
+        User user = userRepository.findById(id)
+                     .orElseThrow(() -> new UserNotFoundException(id));
+
+        return userToUserResponse(user);
+    }
+
+    @Transactional
+    public UserResponse updateUser(Long id , UserRequest userRequest){
+
+        // 1. find existing user
+
+        User user = userRepository.findById(id)
+                      .orElseThrow(() -> new  UserNotFoundException(id));
+
+
+        // 2. Check Duplicate email (excluding this user)
+
+        if(userRepository.existsByEmailAndIdNot(
+                userRequest.getEmail(),id
+        )){
+            throw new DuplicateUserException("Email already exists" + userRequest.getEmail());
+        }
+
+        // 3. Find Department
+
+        Department department = findDepartmentById(userRequest.getDepartmentId());
+
+
+        // 4.Update existing user fields
+        user.setName(userRequest.getName());
+        user.setDepartment(department);
+        user.setRole(userRequest.getRole());
+        user.setEmail(userRequest.getEmail());
+        User savedUser = userRepository.save(user);
+
+        // 5.saved and return DTO
+        User updatedUser = userRepository.save(savedUser);
+        return userToUserResponse(updatedUser);
+
+
     }
 
 }

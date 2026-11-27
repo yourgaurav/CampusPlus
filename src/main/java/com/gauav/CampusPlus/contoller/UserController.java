@@ -35,4 +35,19 @@ public class UserController {
 
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<UserResponse> getUserById(@PathVariable Long id){
+
+        UserResponse user = userService.getUserById(id);
+        return ResponseEntity.ok(user);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<UserResponse> updateUser(@PathVariable Long id , @Valid @RequestBody UserRequest userRequest){
+
+        UserResponse updateUser = userService.updateUser(id, userRequest);
+
+        return ResponseEntity.ok(updateUser);
+    }
+
 }

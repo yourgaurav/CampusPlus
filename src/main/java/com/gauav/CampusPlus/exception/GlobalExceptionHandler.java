@@ -46,5 +46,17 @@ public class GlobalExceptionHandler {
                 exception.getMessage(),
                 HttpStatus.CONFLICT
         );
+
+
+
+    }
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<String> handleUserNotFoundException(
+            UserNotFoundException exception
+    ){
+        return new ResponseEntity<>(
+                exception.getMessage(),
+                HttpStatus.NOT_FOUND
+        );
     }
 }
