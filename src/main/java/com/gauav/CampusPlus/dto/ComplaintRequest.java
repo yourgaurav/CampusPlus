@@ -28,4 +28,6 @@ public class ComplaintRequest {
     @NotNull(message = "Department ID is required")
     @Positive(message = "Department ID must be positive")
     private Long departmentId;
+
+    private String location;
 }

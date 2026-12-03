@@ -1,5 +1,8 @@
 package com.gauav.CampusPlus.Service;
 
+import com.gauav.CampusPlus.dto.ComplaintRequest;
+import com.gauav.CampusPlus.dto.ComplaintResponse;
+import com.gauav.CampusPlus.entity.Complaint;
 import com.gauav.CampusPlus.entity.Department;
 import com.gauav.CampusPlus.entity.User;
 import com.gauav.CampusPlus.entity.UserRole;
@@ -9,6 +12,7 @@ import com.gauav.CampusPlus.repository.ComplaintRepository;
 import com.gauav.CampusPlus.repository.DepartmentRepository;
 import com.gauav.CampusPlus.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ComplaintService {
@@ -42,5 +46,30 @@ public class ComplaintService {
         }
         return student;
     }
+
+    @Transactional
+    public ComplaintResponse createComplaint(
+            ComplaintRequest request,
+            Long studentId){
+        Department department = findDepartmentById(request.getDepartmentId());
+        User user = findStudentById(studentId);
+        Complaint complaint = new Complaint();
+
+        complaint.setTitle(request.getTitle());
+        complaint.setDescription(request.getDescription());
+        complaint.setLocation(request.getLocation());
+        complaint.setCategory(request.getCategory());
+        complaint.setPriority(request.getPriority());
+
+        complaint.setStatus(complaint.getStatus());
+        complaint.setDepartment(department);
+        complaint.setStudent(user);
+        complaint.setAssignedTo(null);
+
+        Complaint savedComplaint = complaintRepository.save(complaint);
+        return mapToComplaintResponse(savedComplaint);
+
+    }
+    )
 }
 
