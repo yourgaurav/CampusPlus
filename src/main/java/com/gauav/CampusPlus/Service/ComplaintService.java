@@ -1,5 +1,7 @@
 package com.gauav.CampusPlus.Service;
 
+import com.gauav.CampusPlus.entity.Department;
+import com.gauav.CampusPlus.exception.DepartmentNotFoundException;
 import com.gauav.CampusPlus.repository.ComplaintRepository;
 import com.gauav.CampusPlus.repository.DepartmentRepository;
 import com.gauav.CampusPlus.repository.UserRepository;
@@ -15,6 +17,14 @@ public class ComplaintService {
         this.complaintRepository = complaintRepository;
         this.departmentRepository = departmentRepository;
         this.userRepository = userRepository;
+    }
+
+    private Department findDepartmentById(Long departmentId){
+
+        return departmentRepository.findById(departmentId)
+                .orElseThrow( () -> new DepartmentNotFoundException("Department not found with ID:" + departmentId)
+
+                );
     }
 }
 
