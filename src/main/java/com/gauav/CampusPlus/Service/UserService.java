@@ -86,7 +86,7 @@ public class UserService {
     public UserResponse getUserById(Long id){
 
         User user = userRepository.findById(id)
-                     .orElseThrow(() -> new UserNotFoundException(id));
+                     .orElseThrow(() -> new UserNotFoundException(  "User not found with ID: " + id));
 
         return userToUserResponse(user);
     }
@@ -97,7 +97,7 @@ public class UserService {
         // 1. find existing user
 
         User user = userRepository.findById(id)
-                      .orElseThrow(() -> new  UserNotFoundException(id));
+                      .orElseThrow(() -> new  UserNotFoundException(  "User not found with ID: " + id));
 
 
         // 2. Check Duplicate email (excluding this user)
@@ -132,7 +132,7 @@ public class UserService {
     public void deleteUser(Long id){
 
         User user = userRepository.findById(id)
-                      .orElseThrow(() -> new UserNotFoundException(id));
+                      .orElseThrow(() -> new UserNotFoundException("User not found with ID: " + id));
 
         userRepository.delete(user);
     }
