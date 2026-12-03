@@ -70,6 +70,32 @@ public class ComplaintService {
         return mapToComplaintResponse(savedComplaint);
 
     }
-    )
+
+    private ComplaintResponse mapToComplaintResponse(Complaint complaint){
+        ComplaintResponse complaintResponse = new ComplaintResponse();
+
+        complaintResponse.setId(complaint.getId());
+        complaintResponse.setTitle(complaint.getTitle());
+        complaintResponse.setDescription(complaint.getDescription());
+        complaintResponse.setLocation(complaint.getLocation());
+        complaintResponse.setCategory(complaint.getCategory());
+        complaintResponse.setPriority(complaint.getPriority());
+        complaintResponse.setStatus(complaint.getStatus());
+
+        complaintResponse.setStudentId(complaint.getStudent().getId());
+        complaintResponse.setStudentName(complaint.getStudent().getName());
+
+        complaintResponse.setDepartmentId(complaint.getDepartment().getId());
+        complaintResponse.setDepartmentName(complaint.getDepartment().getName());
+
+        if(complaint.getAssignedTo() != null){
+            complaintResponse.setAssignedToId(complaint.getAssignedTo().getId());
+            complaintResponse.setAssignedToName(complaint.getAssignedTo().getName());
+        }
+
+        return complaintResponse;
+
+    }
+
 }
 
