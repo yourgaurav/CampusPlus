@@ -34,4 +34,9 @@ public class Complaint {
     @Column(nullable = false)
     private ComplaintPriority priority = ComplaintPriority.MEDIUM;
 
+    @ManyToOne( fetch=FetchType.LAZY)
+    @JoinColumn(name="student_id" , nullable = false)
+    private User student;
+
+
 }
