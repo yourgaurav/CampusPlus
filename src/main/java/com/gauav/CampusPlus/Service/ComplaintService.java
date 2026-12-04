@@ -6,6 +6,7 @@ import com.gauav.CampusPlus.entity.Complaint;
 import com.gauav.CampusPlus.entity.Department;
 import com.gauav.CampusPlus.entity.User;
 import com.gauav.CampusPlus.entity.UserRole;
+import com.gauav.CampusPlus.exception.ComplaintNotFoundException;
 import com.gauav.CampusPlus.exception.DepartmentNotFoundException;
 import com.gauav.CampusPlus.exception.UserNotFoundException;
 import com.gauav.CampusPlus.repository.ComplaintRepository;
@@ -95,6 +96,14 @@ public class ComplaintService {
 
         return complaintResponse;
 
+    }
+
+    @Transactional(readOnly = true)
+    public ComplaintResponse getComplaintById(Long complaintId){
+
+        Complaint complaint = complaintRepository.findById(complaintId)
+                .orElseThrow(() -> new ComplaintNotFoundException("Complaint not found with ID:"+ complaintId));
+        return mapToComplaintResponse(complaint);
     }
 
 }

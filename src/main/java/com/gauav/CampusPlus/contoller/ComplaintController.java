@@ -24,4 +24,11 @@ public class ComplaintController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(complaintResponse);
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ComplaintResponse> getComplaint(@PathVariable("id") Long complaintId) {
+
+        ComplaintResponse response = complaintService.getComplaintById(complaintId);
+        return ResponseEntity.ok(response);
+    }
 }

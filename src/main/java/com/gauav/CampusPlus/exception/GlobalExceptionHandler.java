@@ -69,4 +69,12 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest().body(error);
     }
+
+    @ExceptionHandler(ComplaintNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleComplaintNotFoundException(
+            ComplaintNotFoundException ex) {
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("message", ex.getMessage()));
+    }
 }
