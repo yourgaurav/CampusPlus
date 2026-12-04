@@ -15,6 +15,8 @@ import com.gauav.CampusPlus.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 public class ComplaintService {
     private final ComplaintRepository complaintRepository;
@@ -104,6 +106,15 @@ public class ComplaintService {
         Complaint complaint = complaintRepository.findById(complaintId)
                 .orElseThrow(() -> new ComplaintNotFoundException("Complaint not found with ID:"+ complaintId));
         return mapToComplaintResponse(complaint);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ComplaintResponse> getAllComplaints(){
+        List<Complaint> complaints = complaintRepository.findAll();
+
+        return complaints.stream()
+                .map(this::mapToComplaintResponse)
+                .toList();
     }
 
 }
