@@ -32,6 +32,15 @@ public class ComplaintSpecification {
 
     }
 
+    public static Specification<Complaint> hasDepartment(
+            Long departmentId){
+        return (root , query , criteriaBuilder) ->
+                criteriaBuilder.equal(
+                        root.get("department").get("id"), departmentId
+                );
+    }
+
+
 
 
     // root represent the complaint entity/table
