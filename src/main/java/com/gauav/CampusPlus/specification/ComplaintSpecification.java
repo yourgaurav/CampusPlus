@@ -24,7 +24,6 @@ public class ComplaintSpecification {
     }
 
 
-
     // root represent the complaint entity/table
     // query represent the query being constructed
     //criteriabuilder creates query conditions

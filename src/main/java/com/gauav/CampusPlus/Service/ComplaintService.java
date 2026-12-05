@@ -2,16 +2,15 @@ package com.gauav.CampusPlus.Service;
 
 import com.gauav.CampusPlus.dto.ComplaintRequest;
 import com.gauav.CampusPlus.dto.ComplaintResponse;
-import com.gauav.CampusPlus.entity.Complaint;
-import com.gauav.CampusPlus.entity.Department;
-import com.gauav.CampusPlus.entity.User;
-import com.gauav.CampusPlus.entity.UserRole;
+import com.gauav.CampusPlus.entity.*;
 import com.gauav.CampusPlus.exception.ComplaintNotFoundException;
 import com.gauav.CampusPlus.exception.DepartmentNotFoundException;
 import com.gauav.CampusPlus.exception.UserNotFoundException;
 import com.gauav.CampusPlus.repository.ComplaintRepository;
 import com.gauav.CampusPlus.repository.DepartmentRepository;
 import com.gauav.CampusPlus.repository.UserRepository;
+import com.gauav.CampusPlus.specification.ComplaintSpecification;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -83,7 +82,7 @@ public class ComplaintService {
         complaintResponse.setLocation(complaint.getLocation());
         complaintResponse.setCategory(complaint.getCategory());
         complaintResponse.setPriority(complaint.getPriority());
-        complaintResponse.setStatus(complaint.getStatus());
+        complaintResponse.setStatus(ComplaintStatus.OPEN);
 
         complaintResponse.setStudentId(complaint.getStudent().getId());
         complaintResponse.setStudentName(complaint.getStudent().getName());
@@ -111,6 +110,48 @@ public class ComplaintService {
     @Transactional(readOnly = true)
     public List<ComplaintResponse> getAllComplaints(){
         List<Complaint> complaints = complaintRepository.findAll();
+
+        return complaints.stream()
+                .map(this::mapToComplaintResponse)
+                .toList();
+    }
+
+
+
+    private Specification<Complaint> buildSpecification(
+            ComplaintStatus status,
+            ComplaintCategory category) {
+
+        Specification<Complaint> specification =
+                (root, query, criteriaBuilder) ->
+                        criteriaBuilder.conjunction();
+
+        if (status != null) {
+            specification = specification.and(
+                    ComplaintSpecification.hasStatus(status)
+            );
+        }
+
+        if (category != null) {
+            specification = specification.and(
+                    ComplaintSpecification.hasCategory(category)
+            );
+        }
+
+        return specification;
+    }
+
+
+    @Transactional(readOnly = true)
+    public List<ComplaintResponse> filterComplaints(
+            ComplaintStatus status,
+            ComplaintCategory category) {
+
+        Specification<Complaint> specification =
+                buildSpecification(status, category);
+
+        List<Complaint> complaints =
+                complaintRepository.findAll(specification);
 
         return complaints.stream()
                 .map(this::mapToComplaintResponse)

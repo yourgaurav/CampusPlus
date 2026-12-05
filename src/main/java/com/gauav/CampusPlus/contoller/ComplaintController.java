@@ -4,11 +4,14 @@ package com.gauav.CampusPlus.contoller;
 import com.gauav.CampusPlus.Service.ComplaintService;
 import com.gauav.CampusPlus.dto.ComplaintRequest;
 import com.gauav.CampusPlus.dto.ComplaintResponse;
+import com.gauav.CampusPlus.entity.ComplaintCategory;
+import com.gauav.CampusPlus.entity.ComplaintStatus;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -34,10 +37,16 @@ public class ComplaintController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping
-    public ResponseEntity<List<ComplaintResponse>> getAllComplaints() {
-        List<ComplaintResponse> response = complaintService.getAllComplaints();
-        return ResponseEntity.ok(response);
 
+
+    @GetMapping
+    public ResponseEntity<List<ComplaintResponse>> getComplaints(
+            @RequestParam(required = false) ComplaintStatus status,
+            @RequestParam(required = false)ComplaintCategory category){
+
+        List<ComplaintResponse> complaints =
+                               complaintService.filterComplaints(status,category);
+        return ResponseEntity.ok(complaints);
     }
+
 }
