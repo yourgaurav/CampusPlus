@@ -5,6 +5,7 @@ import com.gauav.CampusPlus.Service.ComplaintService;
 import com.gauav.CampusPlus.dto.ComplaintRequest;
 import com.gauav.CampusPlus.dto.ComplaintResponse;
 import com.gauav.CampusPlus.entity.ComplaintCategory;
+import com.gauav.CampusPlus.entity.ComplaintPriority;
 import com.gauav.CampusPlus.entity.ComplaintStatus;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -42,10 +43,11 @@ public class ComplaintController {
     @GetMapping
     public ResponseEntity<List<ComplaintResponse>> getComplaints(
             @RequestParam(required = false) ComplaintStatus status,
-            @RequestParam(required = false)ComplaintCategory category){
+            @RequestParam(required = false)ComplaintCategory category,
+            @RequestParam(required = false) ComplaintPriority priority                                             ) {
 
         List<ComplaintResponse> complaints =
-                               complaintService.filterComplaints(status,category);
+                               complaintService.filterComplaints(status,category,priority);
         return ResponseEntity.ok(complaints);
     }
 

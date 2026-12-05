@@ -2,6 +2,7 @@ package com.gauav.CampusPlus.specification;
 
 import com.gauav.CampusPlus.entity.Complaint;
 import com.gauav.CampusPlus.entity.ComplaintCategory;
+import com.gauav.CampusPlus.entity.ComplaintPriority;
 import com.gauav.CampusPlus.entity.ComplaintStatus;
 import org.springframework.data.jpa.domain.Specification;
 
@@ -22,6 +23,15 @@ public class ComplaintSpecification {
         return (root,query,critriaBuilder) ->
                  critriaBuilder.equal(root.get("category"), category);
     }
+
+    public static Specification<Complaint> hasPriority(
+            ComplaintPriority priority){
+
+        return (root , query , criteriaBuilder) ->
+                criteriaBuilder.equal(root.get("priority"), priority);
+
+    }
+
 
 
     // root represent the complaint entity/table

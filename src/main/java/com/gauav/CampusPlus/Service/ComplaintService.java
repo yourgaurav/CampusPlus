@@ -120,7 +120,9 @@ public class ComplaintService {
 
     private Specification<Complaint> buildSpecification(
             ComplaintStatus status,
-            ComplaintCategory category) {
+            ComplaintCategory category,
+            ComplaintPriority priority
+            ) {
 
         Specification<Complaint> specification =
                 (root, query, criteriaBuilder) ->
@@ -136,6 +138,12 @@ public class ComplaintService {
             specification = specification.and(
                     ComplaintSpecification.hasCategory(category)
             );
+
+        }
+        if (priority != null) {
+            specification = specification.and(
+                    ComplaintSpecification.hasPriority(priority)
+            );
         }
 
         return specification;
@@ -145,10 +153,11 @@ public class ComplaintService {
     @Transactional(readOnly = true)
     public List<ComplaintResponse> filterComplaints(
             ComplaintStatus status,
-            ComplaintCategory category) {
+            ComplaintCategory category,
+            ComplaintPriority priority) {
 
         Specification<Complaint> specification =
-                buildSpecification(status, category);
+                buildSpecification(status, category, priority);
 
         List<Complaint> complaints =
                 complaintRepository.findAll(specification);
