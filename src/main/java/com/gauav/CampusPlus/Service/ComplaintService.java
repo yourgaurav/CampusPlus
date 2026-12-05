@@ -122,7 +122,8 @@ public class ComplaintService {
             ComplaintStatus status,
             ComplaintCategory category,
             ComplaintPriority priority,
-            Long departmentId
+            Long departmentId,
+            Long studentId
             ) {
 
         Specification<Complaint> specification =
@@ -153,6 +154,12 @@ public class ComplaintService {
             );
         }
 
+        if(studentId != null){
+            specification=specification.and(
+                    ComplaintSpecification.hasStudent(studentId)
+            );
+        }
+
         return specification;
     }
 
@@ -162,11 +169,12 @@ public class ComplaintService {
             ComplaintStatus status,
             ComplaintCategory category,
             ComplaintPriority priority,
-            Long departmentId
+            Long departmentId,
+            Long studentId
             ) {
 
         Specification<Complaint> specification =
-                buildSpecification(status, category, priority,departmentId);
+                buildSpecification(status, category, priority,departmentId,studentId);
 
         List<Complaint> complaints =
                 complaintRepository.findAll(specification);

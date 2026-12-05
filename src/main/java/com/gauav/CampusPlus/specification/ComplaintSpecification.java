@@ -40,6 +40,11 @@ public class ComplaintSpecification {
                 );
     }
 
+    public static Specification<Complaint> hasStudent(Long studentId){
+        return (root , query , criteriaBuilder) ->
+                criteriaBuilder.equal(root.get("student").get("id"), studentId);
+    }
+
 
 
 
