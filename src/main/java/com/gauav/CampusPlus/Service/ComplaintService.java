@@ -10,11 +10,16 @@ import com.gauav.CampusPlus.repository.ComplaintRepository;
 import com.gauav.CampusPlus.repository.DepartmentRepository;
 import com.gauav.CampusPlus.repository.UserRepository;
 import com.gauav.CampusPlus.specification.ComplaintSpecification;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class ComplaintService {
@@ -172,24 +177,59 @@ public class ComplaintService {
 
 
     @Transactional(readOnly = true)
-    public List<ComplaintResponse> filterComplaints(
+    public Page<ComplaintResponse> filterComplaints(
             ComplaintStatus status,
             ComplaintCategory category,
             ComplaintPriority priority,
             Long departmentId,
             Long studentId,
-            Long assignedToId
+            Long assignedToId,
+            int page,
+            int size,
+            String sortBy,
+            String direction
             ) {
+
+         Set<String> allowedSortFields = Set.of(
+                 "id",
+                 "title",
+                 "status",
+                 "priority",
+                 "category"
+         );
+
+         if(!allowedSortFields.contains(sortBy)){
+             throw new IllegalArgumentException("Invalid sort field");
+
+         }
+
+         if(page<0){
+             throw new IllegalArgumentException("Page number must be greater than or equal to 0");
+
+         }
+
+         if(size < 1 || size>50){
+             throw new IllegalArgumentException("Page size must be between 1 and 50");
+         }
+
+         Sort.Direction sortDirection =
+                   Sort.Direction.fromString(direction);
+
+         Pageable pageable = PageRequest.of(
+
+                 page,
+                 size,
+                 Sort.by(sortDirection,sortBy)
+
+        );
+
 
         Specification<Complaint> specification =
                 buildSpecification(status, category, priority,departmentId,studentId,assignedToId);
 
-        List<Complaint> complaints =
-                complaintRepository.findAll(specification);
 
-        return complaints.stream()
-                .map(this::mapToComplaintResponse)
-                .toList();
+        Page<Complaint> complaints = complaintRepository.findAll(specification,pageable);
+        return complaints.map(this::mapToComplaintResponse);
     }
 
 }

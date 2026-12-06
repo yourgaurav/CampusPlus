@@ -8,6 +8,7 @@ import com.gauav.CampusPlus.entity.ComplaintCategory;
 import com.gauav.CampusPlus.entity.ComplaintPriority;
 import com.gauav.CampusPlus.entity.ComplaintStatus;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -41,17 +42,32 @@ public class ComplaintController {
 
 
     @GetMapping
-    public ResponseEntity<List<ComplaintResponse>> getComplaints(
+    public ResponseEntity<Page<ComplaintResponse>> getComplaints(
             @RequestParam(required = false) ComplaintStatus status,
             @RequestParam(required = false)ComplaintCategory category,
             @RequestParam(required = false) ComplaintPriority priority,
             @RequestParam(required = false) Long departmentId,
             @RequestParam(required = false) Long studentId,
-            @RequestParam(required = false) Long assignedToId
+            @RequestParam(required = false) Long assignedToId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "desc") String direction
             ) {
+        Page<ComplaintResponse> complaints =
+                complaintService.filterComplaints(
+                        status,
+                        category,
+                        priority,
+                        departmentId,
+                        studentId,
+                        assignedToId,
+                        page,
+                        size,
+                        sortBy,
+                        direction
+                );
 
-        List<ComplaintResponse> complaints =
-                               complaintService.filterComplaints(status,category,priority,departmentId,studentId,assignedToId);
         return ResponseEntity.ok(complaints);
     }
 
