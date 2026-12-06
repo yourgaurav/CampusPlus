@@ -46,11 +46,12 @@ public class ComplaintController {
             @RequestParam(required = false)ComplaintCategory category,
             @RequestParam(required = false) ComplaintPriority priority,
             @RequestParam(required = false) Long departmentId,
-            @RequestParam(required = false) Long studentId
+            @RequestParam(required = false) Long studentId,
+            @RequestParam(required = false) Long assignedToId
             ) {
 
         List<ComplaintResponse> complaints =
-                               complaintService.filterComplaints(status,category,priority,departmentId,studentId);
+                               complaintService.filterComplaints(status,category,priority,departmentId,studentId,assignedToId);
         return ResponseEntity.ok(complaints);
     }
 
