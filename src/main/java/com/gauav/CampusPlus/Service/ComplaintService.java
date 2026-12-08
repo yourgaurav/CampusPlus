@@ -258,5 +258,51 @@ public class ComplaintService {
 
     }
 
+    private boolean isValidStatusTransition(ComplaintStatus currentStatus , ComplaintStatus newStatus){
+
+        return switch(currentStatus){
+            case OPEN ->
+                        newStatus == ComplaintStatus.ASSIGNED || newStatus == ComplaintStatus.REJECTED;
+
+            case ASSIGNED ->
+                         newStatus == ComplaintStatus.IN_PROGRESS || newStatus == ComplaintStatus.REJECTED;
+
+            case IN_PROGRESS ->
+                        newStatus == ComplaintStatus.RESOLVED;
+
+            case RESOLVED ->
+                        newStatus == ComplaintStatus.CLOSED;
+
+            case CLOSED,REJECTED -> false;
+
+        };
+
+    }
+
+    @Transactional
+    public ComplaintResponse updateComplaintStatus(
+            Long complaintId,
+            ComplaintStatus newStatus
+    ){
+
+        Complaint complaint = complaintRepository.findById(complaintId)
+                .orElseThrow(() -> new ComplaintNotFoundException("Complaint not found with ID:" + complaintId));
+
+        if(!isValidStatusTransition(complaint.getStatus(), newStatus)){
+            throw new IllegalArgumentException(
+                    "Invalid status transition from"
+                       + complaint.getStatus()
+                       + "to" + newStatus
+            );
+        }
+
+        complaint.setStatus(newStatus);
+
+        Complaint savedComplaint =
+                complaintRepository.save(complaint);
+
+        return mapToComplaintResponse(savedComplaint);
+    }
+
 }
 

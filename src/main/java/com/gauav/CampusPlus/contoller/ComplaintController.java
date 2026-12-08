@@ -77,4 +77,16 @@ public class ComplaintController {
 
         return ResponseEntity.ok(response);
     }
+
+    @PatchMapping("/{complaintId}/status")
+    public ResponseEntity<ComplaintResponse> updateComplaintStatus(
+            @PathVariable Long complaintId,
+            @RequestParam ComplaintStatus status
+    ){
+        ComplaintResponse response =
+                     complaintService.updateComplaintStatus(
+                         complaintId, status);
+
+        return ResponseEntity.ok(response);
+    }
 }
