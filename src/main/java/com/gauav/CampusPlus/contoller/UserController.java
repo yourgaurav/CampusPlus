@@ -3,6 +3,7 @@ package com.gauav.CampusPlus.contoller;
 import com.gauav.CampusPlus.Service.UserService;
 import com.gauav.CampusPlus.dto.UserRequest;
 import com.gauav.CampusPlus.dto.UserResponse;
+import com.gauav.CampusPlus.dto.UserUpdateRequest;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -73,13 +74,14 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UserResponse> updateUser(@PathVariable Long id , @Valid @RequestBody UserRequest userRequest){
+    public ResponseEntity<UserResponse> updateUser(
+            @PathVariable Long id,
+            @Valid @RequestBody UserUpdateRequest userRequest) {
 
-        UserResponse updateUser = userService.updateUser(id, userRequest);
+        UserResponse updatedUser = userService.updateUser(id, userRequest);
 
-        return ResponseEntity.ok(updateUser);
+        return ResponseEntity.ok(updatedUser);
     }
-
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id){
 

@@ -1,9 +1,7 @@
 package com.gauav.CampusPlus.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 
 @Entity
@@ -26,4 +24,10 @@ public class User {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "department_id")
     private Department department;
+
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    @Column(length = 255, nullable = true)
+    private String password;
+
 }

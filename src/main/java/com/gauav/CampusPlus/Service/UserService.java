@@ -2,6 +2,7 @@ package com.gauav.CampusPlus.Service;
 
 import com.gauav.CampusPlus.dto.UserRequest;
 import com.gauav.CampusPlus.dto.UserResponse;
+import com.gauav.CampusPlus.dto.UserUpdateRequest;
 import com.gauav.CampusPlus.entity.Department;
 import com.gauav.CampusPlus.entity.User;
 import com.gauav.CampusPlus.exception.DepartmentNotFoundException;
@@ -11,6 +12,7 @@ import com.gauav.CampusPlus.repository.DepartmentRepository;
 import com.gauav.CampusPlus.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,10 +23,12 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository, DepartmentRepository departmentRepository) {
+    public UserService(UserRepository userRepository, DepartmentRepository departmentRepository,PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.departmentRepository = departmentRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public void checkEmailAvailability(String email){
@@ -54,6 +58,10 @@ public class UserService {
         user.setName(userRequest.getName());
         user.setDepartment(department);
         user.setRole(userRequest.getRole());
+
+        user.setPassword(
+                passwordEncoder.encode(userRequest.getPassword())
+        );
 
         User savedUser = userRepository.save(user);
         return userToUserResponse(savedUser);
@@ -92,7 +100,7 @@ public class UserService {
     }
 
     @Transactional
-    public UserResponse updateUser(Long id , UserRequest userRequest){
+    public UserResponse updateUser(Long id , UserUpdateRequest userRequest){
 
         // 1. find existing user
 
@@ -118,12 +126,11 @@ public class UserService {
         user.setDepartment(department);
         user.setRole(userRequest.getRole());
         user.setEmail(userRequest.getEmail());
-        User savedUser = userRepository.save(user);
 
         // 5.saved and return DTO
-        User updatedUser = userRepository.save(savedUser);
-        return userToUserResponse(updatedUser);
+        User updatedUser = userRepository.save(user);
 
+        return userToUserResponse(updatedUser);
 
     }
 
