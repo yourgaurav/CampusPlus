@@ -71,4 +71,10 @@ public class ComplaintController {
         return ResponseEntity.ok(complaints);
     }
 
+    @PutMapping("/{complaintId}/assign")
+    public ResponseEntity<ComplaintResponse> assignComplaint(@PathVariable("complaintId") Long complaintId , @RequestParam Long staffId) {
+        ComplaintResponse response = complaintService.assignComplaint(complaintId, staffId);
+
+        return ResponseEntity.ok(response);
+    }
 }

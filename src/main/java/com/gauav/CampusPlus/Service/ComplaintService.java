@@ -232,5 +232,31 @@ public class ComplaintService {
         return complaints.map(this::mapToComplaintResponse);
     }
 
+    @Transactional
+    public ComplaintResponse assignComplaint(Long complaintId , Long staffId){
+        Complaint complaint = complaintRepository.findById(complaintId)
+                .orElseThrow(() -> new ComplaintNotFoundException("Complaint not found with ID:" + complaintId));
+
+        User staff  = userRepository.findById(staffId)
+                .orElseThrow(() -> new UserNotFoundException("Staff not found with ID:" + staffId));
+
+        if(staff.getRole() != UserRole.STAFF){
+            throw new IllegalArgumentException(
+                    "Only staff members can be assigned complaints"
+            );
+        }
+
+        if(staff.getDepartment() == null ||  !staff.getDepartment().getId().equals(complaint.getDepartment().getId())){
+            throw new IllegalArgumentException("staff member must belong to the complaint department");
+        }
+
+        complaint.setAssignedTo(staff);
+        complaint.setStatus(ComplaintStatus.ASSIGNED);
+        Complaint savedComplaint = complaintRepository.save(complaint);
+
+        return mapToComplaintResponse(savedComplaint);
+
+    }
+
 }
 
